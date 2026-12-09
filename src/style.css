@@ -673,6 +673,12 @@ input:disabled {
   margin-block-end: clamp(1rem, 4vh, 2.5rem);
 }
 
+.editor-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .editor-breadcrumb {
   color: #8a8b81;
   font-size: 0.65rem;
@@ -1135,4 +1141,39 @@ input:disabled {
     background: Highlight;
     color: HighlightText;
   }
+}
+
+.cheat-sheet-dialog {
+  inline-size: min(calc(100% - 2rem), 36rem);
+  max-block-size: calc(100% - 2rem);
+  overflow-y: auto;
+}
+
+.cheat-sheet-section h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.cheat-sheet-section dl {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.cheat-sheet-section dt code {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--canvas);
+  white-space: pre;
+}
+
+.cheat-sheet-section dd {
+  margin: 0;
+  color: #696c63;
 }

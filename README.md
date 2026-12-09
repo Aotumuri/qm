@@ -29,4 +29,6 @@ Essay text to count…
 ===
 ```
 
+Open **Cheat sheet** above the memo to see this syntax, Markdown-style formatting (`#`, `**bold**`) and keyboard shortcuts.
+
 The app itself is hosted online, but memo data stays in the current browser on the current device. Clearing browser data removes saved memos.

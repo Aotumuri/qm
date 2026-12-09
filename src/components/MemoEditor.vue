@@ -10,6 +10,7 @@ import { CountBlocksExtension, countBlocksPluginKey } from '../editor/countBlock
 import type { Memo } from '../domain/types'
 import MemoFormattingToolbar from './MemoFormattingToolbar.vue'
 import MemoCharacterCount from './MemoCharacterCount.vue'
+import MemoCheatSheet from './MemoCheatSheet.vue'
 import { useMemoCharacterCount } from '../composables/useMemoCharacterCount'
 
 const props = defineProps<{
@@ -130,13 +131,16 @@ onBeforeUnmount(() => window.removeEventListener('pagehide', flushSave))
   <div v-if="memo" class="editor">
     <div class="editor-toolbar">
       <span class="editor-breadcrumb">{{ t('quickMemo') }}</span>
-      <button
-        class="text-button delete-memo-button"
-        type="button"
-        @click="emit('delete', memo.id)"
-      >
-        {{ t('delete') }}
-      </button>
+      <span class="editor-toolbar-actions">
+        <MemoCheatSheet />
+        <button
+          class="text-button delete-memo-button"
+          type="button"
+          @click="emit('delete', memo.id)"
+        >
+          {{ t('delete') }}
+        </button>
+      </span>
     </div>
 
     <label class="visually-hidden" for="memo-title">{{ t('memoTitle') }}</label>
