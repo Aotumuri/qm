@@ -717,6 +717,25 @@ input:disabled {
   font-size: 0.68rem;
 }
 
+.character-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.character-count.is-selection {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.character-count-label {
+  margin-inline-end: 0.35rem;
+}
+
+.character-count-secondary {
+  margin-inline-start: 0.25rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
 .memo-format-toolbar {
   display: flex;
   min-block-size: 2.75rem;

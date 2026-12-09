@@ -7,6 +7,8 @@ import { useLocale } from '../i18n'
 import { toMemoDocument } from '../domain/memoContent'
 import type { Memo } from '../domain/types'
 import MemoFormattingToolbar from './MemoFormattingToolbar.vue'
+import MemoCharacterCount from './MemoCharacterCount.vue'
+import { useMemoCharacterCount } from '../composables/useMemoCharacterCount'
 
 const props = defineProps<{
   memo: Memo | null
@@ -53,6 +55,8 @@ const editor = useEditor({
     content.value = currentEditor.getJSON()
   },
 })
+
+const { memoCount, selectionCount } = useMemoCharacterCount(editor)
 
 watch(
   [title, content],
@@ -113,6 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('pagehide', flushSave))
 
     <div class="editor-meta">
       <span>{{ t('savedInBrowser') }}</span>
+      <MemoCharacterCount :memo-count="memoCount" :selection-count="selectionCount" />
     </div>
 
     <EditorContent v-if="editor" :editor="editor" @blur="flushSave" />
