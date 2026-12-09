@@ -26,13 +26,33 @@ const title = ref(props.memo?.title ?? '')
 const content = ref(toMemoDocument(props.memo?.content ?? ''))
 let saveTimer: number | undefined
 
+/** Message keys for blocks with a single target length, by status. */
+const SINGLE_LABEL_KEYS = {
+  under: 'countBlock.under',
+  within: 'countBlock.exact',
+  over: 'countBlock.over',
+} as const
+
+/** Message keys for blocks with a target range, by status. */
+const RANGE_LABEL_KEYS = {
+  under: 'countBlock.rangeUnder',
+  within: 'countBlock.rangeWithin',
+  over: 'countBlock.rangeOver',
+} as const
+
 /** Builds the localized length label for a count block, including the gap to its target. */
 function formatCountBlockLabel(block: CountBlock): string {
   const count = n(block.count.characters)
-  if (block.target === null) return t('countBlock.plain', { count })
+  const status = getCountBlockStatus(block)
+  if (status === 'none' || block.target === null) return t('countBlock.plain', { count })
 
-  const values = { count, target: n(block.target), diff: n(Math.abs(block.target - block.count.characters)) }
-  return t(`countBlock.${getCountBlockStatus(block)}`, values)
+  const { min, max } = block.target
+  // under: gap to the minimum; within and over: gap to the maximum
+  const diff = status === 'under' ? min - block.count.characters : Math.abs(max - block.count.characters)
+  const values = { count, min: n(min), max: n(max), diff: n(diff) }
+
+  if (min !== max) return t(RANGE_LABEL_KEYS[status], values)
+  return t(SINGLE_LABEL_KEYS[status], values)
 }
 
 const editor = useEditor({

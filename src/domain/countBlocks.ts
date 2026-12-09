@@ -3,14 +3,23 @@ import { countCharacters, type CharacterCount } from './characterCount'
 
 /**
  * Matches a marker line: three or more "=" (half or full width), optionally followed
- * by a target length such as "400", "400字" or "400 chars".
+ * by a target length such as "400" or "400字", or a range such as "350-500" or "350〜500字".
  */
-const MARKER_PATTERN = /^[=＝]{3,}[\s　]*([0-9０-９]+)?[\s　]*(?:文字|字|chars?|characters?)?[\s　]*$/i
+const MARKER_PATTERN =
+  /^[=＝]{3,}[\s　]*(?:([0-9０-９]+)(?:[\s　]*[-~〜～－][\s　]*([0-9０-９]+))?)?[\s　]*(?:文字|字|chars?|characters?)?[\s　]*$/i
+
+/** The length a block should have: a single number when min equals max, otherwise a range. */
+export interface CountTarget {
+  /** The fewest characters allowed. */
+  min: number
+  /** The most characters allowed. */
+  max: number
+}
 
 /** A parsed marker line. */
 export interface CountBlockMarker {
-  /** The target length written on the marker, or null when none was given. */
-  target: number | null
+  /** The target written on the marker, or null when none was given. */
+  target: CountTarget | null
 }
 
 /** A section of the memo between an opening marker and its closing marker. */
@@ -19,14 +28,14 @@ export interface CountBlock {
   startIndex: number
   /** Index of the closing marker line, or null when the block runs to the end of the memo. */
   endIndex: number | null
-  /** The target length from either marker, or null when none was given. */
-  target: number | null
+  /** The target from either marker, or null when none was given. */
+  target: CountTarget | null
   /** Character totals of the lines between the markers. */
   count: CharacterCount
 }
 
 /** How a block's length compares with its target. */
-export type CountBlockStatus = 'none' | 'under' | 'exact' | 'over'
+export type CountBlockStatus = 'none' | 'under' | 'within' | 'over'
 
 /**
  * Converts full-width digits to ASCII digits.
@@ -48,8 +57,12 @@ export function parseCountBlockMarker(line: string): CountBlockMarker | null {
   const match = MARKER_PATTERN.exec(line.trim())
   if (!match) return null
 
-  const target = match[1] ? Number(toAsciiDigits(match[1])) : null
-  return { target: target && target > 0 ? target : null }
+  if (!match[1]) return { target: null }
+
+  const first = Number(toAsciiDigits(match[1]))
+  const second = match[2] ? Number(toAsciiDigits(match[2])) : first
+  const target = { min: Math.min(first, second), max: Math.max(first, second) }
+  return { target: target.max > 0 ? target : null }
 }
 
 /**
@@ -89,14 +102,14 @@ export function findCountBlocks(lines: readonly string[]): CountBlock[] {
  * @param lines - The memo's lines.
  * @param startIndex - Index of the opening marker.
  * @param endIndex - Index of the closing marker, or null for the end of the memo.
- * @param target - The block's target length.
+ * @param target - The block's target.
  * @returns The counted block.
  */
 function createBlock(
   lines: readonly string[],
   startIndex: number,
   endIndex: number | null,
-  target: number | null,
+  target: CountTarget | null,
 ): CountBlock {
   const body = lines.slice(startIndex + 1, endIndex ?? lines.length).join('\n')
   return { startIndex, endIndex, target, count: countCharacters(body) }
@@ -106,10 +119,10 @@ function createBlock(
  * Compares a block's length with its target.
  *
  * @param block - The block to check.
- * @returns Whether the block has no target, is under it, matches it or exceeds it.
+ * @returns Whether the block has no target, is below its minimum, within its target or above its maximum.
  */
 export function getCountBlockStatus(block: Pick<CountBlock, 'target' | 'count'>): CountBlockStatus {
   if (block.target === null) return 'none'
-  if (block.count.characters < block.target) return 'under'
-  return block.count.characters === block.target ? 'exact' : 'over'
+  if (block.count.characters < block.target.min) return 'under'
+  return block.count.characters > block.target.max ? 'over' : 'within'
 }

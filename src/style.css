@@ -759,6 +759,12 @@ input:disabled {
   user-select: none;
 }
 
+.count-block-label.is-none,
+.count-block-label.is-under {
+  background: var(--canvas);
+  color: var(--muted);
+}
+
 .count-block-label.is-over {
   background: #f6e6e3;
   color: var(--danger);
