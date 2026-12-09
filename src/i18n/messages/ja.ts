@@ -51,7 +51,7 @@ const ja = {
   selectedCharacters: '選択範囲',
   characterCountValue: '{count}文字',
   characterCountWithoutSpaces: '（空白除く {count}文字）',
-  characterCountHelp: 'メモの一部を選択すると、その部分だけの文字数を数えます。改行は数えません。',
+  characterCountHelp: 'メモの一部を選択すると、その部分だけの文字数を数えます。改行は数えません。ある部分を常に数えたいときは、その前後に === だけの行を置きます（=== 400 のように目標文字数も書けます）。',
   delete: '削除',
   deleteNotebookTitle: 'このノートを削除しますか？',
   deleteNotebookMessage: 'ノートと中のメモは、このブラウザーから完全に削除されます。',
@@ -65,6 +65,12 @@ const ja = {
   welcomeTitle: '思いつきを書き留める場所',
   welcomeMessage: 'メモを選ぶか、新しいメモを作成してください。内容はこの端末内に保存されます。',
   yourWorkspace: 'あなたのスペース',
+  countBlock: {
+    plain: '{count}文字',
+    under: '{count} / {target}文字・残り{diff}字',
+    exact: '{count} / {target}文字・ぴったり',
+    over: '{count} / {target}文字・{diff}字オーバー',
+  },
   save: {
     idle: '入力できます',
     saving: 'ローカルに保存中…',

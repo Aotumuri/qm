@@ -49,7 +49,7 @@ const en = {
   selectedCharacters: 'Selection',
   characterCountValue: '{count} characters',
   characterCountWithoutSpaces: '({count} without spaces)',
-  characterCountHelp: 'Select part of the memo to count only that part. Line breaks are not counted.',
+  characterCountHelp: 'Select part of the memo to count only that part. Line breaks are not counted. To keep counting a section, put a line of === above and below it (add a target such as === 400).',
   delete: 'Delete',
   deleteNotebookTitle: 'Delete this notebook?',
   deleteNotebookMessage: 'This will permanently delete the notebook and all of its memos from this browser.',
@@ -63,6 +63,12 @@ const en = {
   welcomeTitle: 'A little room for your thoughts',
   welcomeMessage: 'Pick a memo or create a new one. Your writing stays on this device.',
   yourWorkspace: 'YOUR SPACE',
+  countBlock: {
+    plain: '{count} characters',
+    under: '{count} / {target} · {diff} to go',
+    exact: '{count} / {target} · on target',
+    over: '{count} / {target} · {diff} over',
+  },
   save: {
     idle: 'Ready to write',
     saving: 'Saving locally…',

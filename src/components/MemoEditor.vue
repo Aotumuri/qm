@@ -5,6 +5,8 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { useLocale } from '../i18n'
 import { toMemoDocument } from '../domain/memoContent'
+import { getCountBlockStatus, type CountBlock } from '../domain/countBlocks'
+import { CountBlocksExtension, countBlocksPluginKey } from '../editor/countBlocksExtension'
 import type { Memo } from '../domain/types'
 import MemoFormattingToolbar from './MemoFormattingToolbar.vue'
 import MemoCharacterCount from './MemoCharacterCount.vue'
@@ -19,10 +21,19 @@ const emit = defineEmits<{
   delete: [id: string]
 }>()
 
-const { t } = useLocale()
+const { t, n, locale } = useLocale()
 const title = ref(props.memo?.title ?? '')
 const content = ref(toMemoDocument(props.memo?.content ?? ''))
 let saveTimer: number | undefined
+
+/** Builds the localized length label for a count block, including the gap to its target. */
+function formatCountBlockLabel(block: CountBlock): string {
+  const count = n(block.count.characters)
+  if (block.target === null) return t('countBlock.plain', { count })
+
+  const values = { count, target: n(block.target), diff: n(Math.abs(block.target - block.count.characters)) }
+  return t(`countBlock.${getCountBlockStatus(block)}`, values)
+}
 
 const editor = useEditor({
   extensions: [
@@ -40,6 +51,7 @@ const editor = useEditor({
       underline: false,
     }),
     Placeholder.configure({ placeholder: t('memoPlaceholder') }),
+    CountBlocksExtension.configure({ formatLabel: formatCountBlockLabel }),
   ],
   content: content.value,
   editorProps: {
@@ -57,6 +69,12 @@ const editor = useEditor({
 })
 
 const { memoCount, selectionCount } = useMemoCharacterCount(editor)
+
+// redraw count block labels in the new language
+watch(locale, () => {
+  const view = editor.value?.view
+  view?.dispatch(view.state.tr.setMeta(countBlocksPluginKey, true))
+})
 
 watch(
   [title, content],
