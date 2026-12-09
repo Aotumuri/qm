@@ -8,12 +8,19 @@
 
 ### Commands
 
-<!-- e.g. - Test one file: pnpm vitest run path/to/File.test.ts -->
+- Install / dev server: `npm install`, `npm run dev`
+- All tests: `npm test` (Vitest). One file: `npx vitest run src/domain/memoContent.test.ts`
+- Type-check + build: `npm run build` (`vue-tsc -b && vite build`). Run both `npm test` and `npm run build` before committing; CI runs them before deploying.
 
 ### Conventions
 
-<!-- e.g. - Use the error helpers in Src/Lib/Errors.ts; never throw raw strings -->
+@AGENTS.md
+
+- Commit directly to `main`, one commit per meaningful feature or change (Conventional Commits), and always credit `Co-Authored-By: Aotumuri <177696764+Aotumuri@users.noreply.github.com>`.
+- README exists in English and Japanese (`README.md`, `README.ja.md`); update both together.
 
 ### Gotchas
 
-<!-- e.g. - Integration tests need DATABASE_URL, see .env.example -->
+- Every push to `main` deploys to GitHub Pages (`.github/workflows`), so a broken `main` breaks the live site.
+- The Pages base path (`/<repo>/`) is set in `vite.config.ts` only when `GITHUB_ACTIONS=true`; local builds use `/`, so use relative or `import.meta.env.BASE_URL` paths for assets.
+- Database tests use `fake-indexeddb`; no browser is needed for `npm test`.
