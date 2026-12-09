@@ -75,19 +75,37 @@ export const CountBlocksExtension = Extension.create<CountBlocksOptions>({
 
   addProseMirrorPlugins() {
     const { formatLabel } = this.options
+    // redrawing labels mid-composition makes IMEs commit the raw keystroke (e.g. "s" + "えかい")
+    let isComposing = false
 
     return [
       new Plugin<DecorationSet>({
         key: countBlocksPluginKey,
         state: {
           init: (_, state) => createDecorations(state.doc, formatLabel),
-          apply: (transaction, previous) =>
-            transaction.docChanged || transaction.getMeta(countBlocksPluginKey)
+          apply: (transaction, previous) => {
+            if (isComposing) return previous.map(transaction.mapping, transaction.doc)
+            return transaction.docChanged || transaction.getMeta(countBlocksPluginKey)
               ? createDecorations(transaction.doc, formatLabel)
-              : previous,
+              : previous
+          },
         },
         props: {
           decorations: (state) => countBlocksPluginKey.getState(state),
+          handleDOMEvents: {
+            compositionstart: () => {
+              isComposing = true
+              return false
+            },
+            compositionend: (view) => {
+              isComposing = false
+              // recount once the IME has handed over its final text
+              window.setTimeout(() => {
+                if (!view.isDestroyed) view.dispatch(view.state.tr.setMeta(countBlocksPluginKey, true))
+              })
+              return false
+            },
+          },
         },
       }),
     ]
