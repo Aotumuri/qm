@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.claude/State/
+.claude/settings.local.json
+CLAUDE.local.md
